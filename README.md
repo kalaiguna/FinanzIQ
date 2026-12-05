@@ -39,13 +39,15 @@ pip install Pillow            # image resizing for scanned receipt photos
 
 **Backend — pick one:**
 
-| Backend | How to activate | Cost |
-|---------|----------------|------|
-| `claude` (default) | Install Claude Code CLI — no API key needed | Subscription |
-| `antigravity` | `set GEMINI_API_KEY=AIza...` (free key from aistudio.google.com) | Free tier |
-| `ollama` | `ollama serve` + `ollama pull qwen2.5-vl` | Free (local) |
+| Backend | How to activate | PII leaves machine? | Cost |
+|---------|----------------|---------------------|------|
+| `ollama` *(auto-detected first)* | `ollama serve` + `ollama pull qwen2.5-vl` | Never | Free (local) |
+| `claude` | Install Claude Code CLI — no API key needed | During extraction only | Subscription |
+| `antigravity` | `set GEMINI_API_KEY=AIza...` (free key from aistudio.google.com) | During extraction only | Free tier |
 
-The backend is auto-detected from available keys and binaries. Override with `set FINANZIQ_BACKEND=antigravity` (or `claude` / `ollama`).
+Auto-detection priority: **Ollama → Claude → Gemini** (local-first). Override with `set FINANZIQ_BACKEND=claude` (or `antigravity` / `ollama`).
+
+**Optional fallback:** set `FINANZIQ_FALLBACK=claude` (or `antigravity`) to automatically retry with a cloud backend when Ollama fails validation on a blurry scan. Only the failing receipt is sent to the fallback.
 
 For `antigravity`: `pip install google-genai`
 For `ollama`: `pip install requests`

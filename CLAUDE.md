@@ -86,11 +86,13 @@ python scripts/process_receipts.py
 or double-click `run.bat` (runs all pipelines).
 
 **Backend:** selected via `FINANZIQ_BACKEND` env var or auto-detected. Three options:
+- `ollama` — local model at `localhost:11434` (`ollama serve` + `ollama pull qwen2.5-vl`). 100% local, no PII leaves machine.
 - `claude` — `claude` CLI (no API key, uses Claude Code subscription) or Anthropic SDK (`ANTHROPIC_API_KEY`). CLI batches up to 5 PDFs per subprocess call.
 - `antigravity` — Gemini API via `GEMINI_API_KEY` (free tier: aistudio.google.com). `response_schema=ReceiptData` guarantees valid JSON — no regex parsing needed.
-- `ollama` — local model at `localhost:11434` (`ollama serve` + `ollama pull qwen2.5-vl`). 100% local.
 
-Auto-detection priority: `GEMINI_API_KEY` set → antigravity; `ANTHROPIC_API_KEY` set or `claude` on PATH → claude; `agy` on PATH → antigravity; `ollama` on PATH → ollama.
+Auto-detection priority (local-first): `ollama` on PATH → ollama; `ANTHROPIC_API_KEY` or `claude` on PATH → claude; `GEMINI_API_KEY` or `agy` on PATH → antigravity.
+
+**Fallback:** set `FINANZIQ_FALLBACK=claude` (or `antigravity`) to retry failed Ollama extractions with a cloud backend. Fires only when `validation_ok=False`. Only the failing receipt is sent to the fallback backend.
 
 - PDFs: text extracted via pdfplumber, sent to the active backend.
 - Images: downsized to 1500px max, sent to the active backend via Vision API.

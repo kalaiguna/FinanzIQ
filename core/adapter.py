@@ -2,12 +2,21 @@
 core/adapter.py — Platform adapter dispatcher.
 
 Selects the extraction backend at runtime via FINANZIQ_BACKEND env var.
-If not set, auto-detects based on available API keys and CLI tools.
+If not set, auto-detects with Ollama as the preferred local-first choice.
 
-Usage:
-    from core.adapter import get_adapter
-    adapter = get_adapter()
-    result = adapter.extract_image(image_path, prompt)
+Auto-detection priority (local → cloud):
+  1. ollama on PATH               → ollama  (100% local, no PII leaves machine)
+  2. ANTHROPIC_API_KEY or claude  → claude
+  3. GEMINI_API_KEY or agy        → antigravity
+
+Override:
+  FINANZIQ_BACKEND=claude|antigravity|ollama
+
+Fallback (optional):
+  FINANZIQ_FALLBACK=claude|antigravity
+  When set, a failed extraction (validation_ok=False) is retried with this
+  backend. Only the failing receipt is sent to the fallback — all others
+  stay local.
 
 Supported backends: claude | antigravity | ollama
 """
@@ -27,20 +36,18 @@ _SUPPORTED = {"claude", "antigravity", "ollama"}
 
 
 def _auto_detect() -> str:
-    """Infer the best available backend from environment and installed tools."""
-    if os.environ.get("GEMINI_API_KEY"):
-        return "antigravity"
-    if os.environ.get("ANTHROPIC_API_KEY") or shutil.which("claude"):
-        return "claude"
-    if shutil.which("agy"):
-        return "antigravity"
+    """Infer best available backend — local-first priority."""
     if shutil.which("ollama"):
         return "ollama"
+    if os.environ.get("ANTHROPIC_API_KEY") or shutil.which("claude"):
+        return "claude"
+    if os.environ.get("GEMINI_API_KEY") or shutil.which("agy"):
+        return "antigravity"
     raise RuntimeError(
         "No extraction backend detected. Set one of:\n"
+        "  FINANZIQ_BACKEND=ollama        (+ ollama serve + ollama pull qwen2.5-vl)\n"
         "  FINANZIQ_BACKEND=claude        (+ ANTHROPIC_API_KEY or Claude Code CLI)\n"
-        "  FINANZIQ_BACKEND=antigravity   (+ GEMINI_API_KEY from aistudio.google.com)\n"
-        "  FINANZIQ_BACKEND=ollama        (+ ollama serve + ollama pull qwen2.5-vl)"
+        "  FINANZIQ_BACKEND=antigravity   (+ GEMINI_API_KEY from aistudio.google.com)"
     )
 
 
@@ -62,3 +69,21 @@ def get_adapter():
         )
 
     return importlib.import_module(f"platforms.{backend}.adapter")
+
+
+def get_fallback_adapter():
+    """Return the fallback adapter and its name, or (None, None) if not configured.
+
+    Set FINANZIQ_FALLBACK=claude (or antigravity) to enable automatic retry of
+    failed extractions with a cloud backend. The fallback fires only when
+    validation_ok=False — a signal the primary backend struggled with the scan.
+    Only the failing receipt is sent to the fallback; all others stay local.
+    """
+    fallback = os.environ.get("FINANZIQ_FALLBACK", "").strip().lower()
+    if not fallback:
+        return None, None
+    if fallback not in _SUPPORTED:
+        raise ValueError(
+            f"Unknown fallback backend '{fallback}'. Supported: {', '.join(sorted(_SUPPORTED))}"
+        )
+    return importlib.import_module(f"platforms.{fallback}.adapter"), fallback

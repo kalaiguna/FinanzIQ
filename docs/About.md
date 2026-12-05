@@ -28,6 +28,74 @@ The standalone dashboard embeds all data directly into the HTML file. Open it on
 
 ---
 
+## Design philosophy — Sovereign AI & Data Residency
+
+Most AI-powered tools make a silent decision on your behalf: your data goes to a cloud API. FinanzIQ makes that choice explicit and configurable.
+
+The pipeline is built around a **data residency ladder**:
+
+| Backend | Where extraction runs | PII leaves your machine? |
+|---|---|---|
+| **Ollama** | Your CPU/GPU | Never |
+| **Claude CLI** | Anthropic (your subscription) | During extraction only |
+| **Gemini** | Google (free tier) | During extraction only |
+
+Structured documents (payslips, bank statements) are parsed **deterministically** using pdfplumber — no AI call, no data leaving your machine, ever. AI is only used for unstructured content (receipt photos, digital receipt PDFs) where layout varies too much for rules.
+
+When running Ollama, the entire pipeline is air-gapped. When using Claude or Gemini, only the document being extracted is transmitted — no history, no account linking, no persistent storage on the provider side.
+
+This is the same architectural pattern regulated industries are starting to require: **local inference as the default, cloud inference as an explicit opt-in fallback**.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Inputs
+        A[Payslip PDFs\nDATEV format]
+        B[Bank Statement PDFs\nKontoauszug]
+        C[Receipt Photos\nJPG / PNG]
+        D[Digital Receipt PDFs\nRossmann · DM · Penny]
+    end
+
+    subgraph Parsing
+        E[Deterministic Parser\npdfplumber — no AI]
+        F[AI Vision / Text\nbackend of your choice]
+    end
+
+    subgraph Backends["Inference Backends (choose one)"]
+        G[Ollama\n100%% local · qwen2.5-vl]
+        H[Claude CLI / SDK\nAnthropics subscription]
+        I[Gemini API\nfree tier · aistudio.google.com]
+    end
+
+    subgraph Storage
+        J[(SQLite\nreceipts.db)]
+        K[(JSON\ndata.json)]
+    end
+
+    subgraph Dashboard
+        L[Live dashboard\nindex.html — HTTP server]
+        M[Standalone\nstandalone.html — file://]
+    end
+
+    A --> E
+    B --> E
+    C --> F
+    D --> F
+    E --> K
+    F --> G & H & I
+    G & H & I --> J
+    K --> L
+    J --> L
+    L -->|build.py| M
+```
+
+> **Fallback mode:** set `FINANZIQ_FALLBACK=claude` (or `gemini`) to automatically retry failed Ollama extractions with a cloud backend. The fallback fires only when item validation fails — a signal that the local model struggled with the scan quality.
+
+---
+
 ## What the dashboard shows
 
 ### Overview

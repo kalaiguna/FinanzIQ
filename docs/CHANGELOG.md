@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- `core/adapter.py` — `get_fallback_adapter()`: reads `FINANZIQ_FALLBACK` env var and returns a secondary backend for automatic retry on validation failure.
+- `scripts/process_receipts.py` — fallback mechanism: when primary extraction fails validation (`validation_ok=False`) and `FINANZIQ_FALLBACK` is set, re-extracts with the fallback backend and uses whichever result has more items or passes validation. Only the failing receipt is sent to the fallback.
+- `docs/About.md` — Design Philosophy section (Sovereign AI & Data Residency) and Mermaid architecture diagram.
+
+### Changed
+- `core/adapter.py` — auto-detection priority flipped to local-first: Ollama → Claude → Gemini (was Gemini → Claude → Ollama). Ollama is now the preferred backend when installed.
+- `README.md`, `CLAUDE.md` — backend table and auto-detection docs updated to reflect Ollama-first priority and document `FINANZIQ_FALLBACK`.
+
 ## [1.3.0] - 2026-09-13
 
 Platform adapter architecture: pluggable AI backends (Claude · Gemini · Ollama).

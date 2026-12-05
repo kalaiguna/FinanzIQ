@@ -32,7 +32,7 @@ for _p in (str(_SCRIPTS), str(ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from core.adapter import get_adapter
+from core.adapter import get_adapter, get_fallback_adapter
 from core.prompts import RECEIPT_PROMPT, RECEIPT_TEXT_PROMPT
 from parsers.receipt_parser import (
     _extract_json,
@@ -252,7 +252,11 @@ def main():
         sys.exit(1)
 
     backend_name = adapter.__name__.split(".")[-2]  # "claude" | "antigravity" | "ollama"
-    print(f"Backend: {backend_name}\n")
+    fallback_adapter, fallback_name = get_fallback_adapter()
+    if fallback_name:
+        print(f"Backend: {backend_name}  (fallback: {fallback_name} on validation failure)\n")
+    else:
+        print(f"Backend: {backend_name}\n")
 
     # ── Scan inbox ────────────────────────────────────────────────────────────
     manifest = load_manifest()
@@ -281,10 +285,27 @@ def main():
     processed = 0
     errors = 0
 
-    def _save_one(data: dict, image_path: Path):
+    def _save_one(data: dict, image_path: Path, *, _is_fallback: bool = False):
         nonlocal processed, errors
         try:
             ok, note = validate_receipt(data)
+
+            # Fallback: if primary extraction failed validation and a fallback
+            # adapter is configured, retry once with the cloud backend.
+            if not ok and fallback_adapter and not _is_fallback:
+                print(f"      [!] {note} — retrying with {fallback_name} …")
+                try:
+                    raw2  = fallback_adapter.extract_image(image_path, RECEIPT_PROMPT)
+                    data2 = _extract_json(raw2)
+                    ok2, note2 = validate_receipt(data2)
+                    if ok2 or (len(data2.get("items") or []) > len(data.get("items") or [])):
+                        print(f"      fallback improved result — using {fallback_name} data")
+                        data, ok, note = data2, ok2, note2
+                    else:
+                        print(f"      fallback did not improve result — keeping primary data")
+                except Exception as fe:
+                    print(f"      fallback error: {fe} — keeping primary data")
+
             save_to_db(conn, data, image_path.name, ok, note)
             dest = archive_image(image_path, data.get("date"))
             manifest["processed_files"].append(image_path.name)
