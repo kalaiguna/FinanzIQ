@@ -13,7 +13,8 @@ Override:
   FINANZIQ_BACKEND=claude|antigravity|ollama
 
 Fallback (optional):
-  FINANZIQ_FALLBACK=claude|antigravity
+  FINANZIQ_FALLBACK=antigravity   (recommended — free Gemini tier)
+  FINANZIQ_FALLBACK=claude        (highest quality, paid)
   When set, a failed extraction (validation_ok=False) is retried with this
   backend. Only the failing receipt is sent to the fallback — all others
   stay local.
@@ -74,10 +75,11 @@ def get_adapter():
 def get_fallback_adapter():
     """Return the fallback adapter and its name, or (None, None) if not configured.
 
-    Set FINANZIQ_FALLBACK=claude (or antigravity) to enable automatic retry of
-    failed extractions with a cloud backend. The fallback fires only when
-    validation_ok=False — a signal the primary backend struggled with the scan.
-    Only the failing receipt is sent to the fallback; all others stay local.
+    Set FINANZIQ_FALLBACK=antigravity (free Gemini tier, recommended) or claude
+    to enable automatic retry of failed extractions with a cloud backend.
+    The fallback fires only when validation_ok=False — a signal the primary
+    backend struggled with the scan. Only the failing receipt is sent to the
+    fallback; all others stay local.
     """
     fallback = os.environ.get("FINANZIQ_FALLBACK", "").strip().lower()
     if not fallback:

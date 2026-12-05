@@ -92,7 +92,7 @@ or double-click `run.bat` (runs all pipelines).
 
 Auto-detection priority (local-first): `ollama` on PATH → ollama; `ANTHROPIC_API_KEY` or `claude` on PATH → claude; `GEMINI_API_KEY` or `agy` on PATH → antigravity.
 
-**Fallback:** set `FINANZIQ_FALLBACK=claude` (or `antigravity`) to retry failed Ollama extractions with a cloud backend. Fires only when `validation_ok=False`. Only the failing receipt is sent to the fallback backend.
+**Fallback:** set `FINANZIQ_FALLBACK=antigravity` (free Gemini tier, recommended) or `claude` to retry failed Ollama extractions with a cloud backend. Fires only when `validation_ok=False`. Only the failing receipt is sent to the fallback backend.
 
 - PDFs: text extracted via pdfplumber, sent to the active backend.
 - Images: downsized to 1500px max, sent to the active backend via Vision API.

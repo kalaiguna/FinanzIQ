@@ -92,7 +92,7 @@ flowchart TD
     L -->|build.py| M
 ```
 
-> **Fallback mode:** set `FINANZIQ_FALLBACK=claude` (or `gemini`) to automatically retry failed Ollama extractions with a cloud backend. The fallback fires only when item validation fails — a signal that the local model struggled with the scan quality.
+> **Fallback mode:** set `FINANZIQ_FALLBACK=antigravity` (free Gemini tier, recommended) or `claude` to automatically retry failed Ollama extractions with a cloud backend. The fallback fires only when item validation fails — a signal that the local model struggled with the scan quality.
 
 ---
 

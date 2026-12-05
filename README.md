@@ -47,7 +47,7 @@ pip install Pillow            # image resizing for scanned receipt photos
 
 Auto-detection priority: **Ollama → Claude → Gemini** (local-first). Override with `set FINANZIQ_BACKEND=claude` (or `antigravity` / `ollama`).
 
-**Optional fallback:** set `FINANZIQ_FALLBACK=claude` (or `antigravity`) to automatically retry with a cloud backend when Ollama fails validation on a blurry scan. Only the failing receipt is sent to the fallback.
+**Optional fallback:** set `FINANZIQ_FALLBACK=antigravity` (free Gemini tier, recommended) or `claude` to automatically retry with a cloud backend when Ollama fails validation on a blurry scan. Only the failing receipt is sent to the fallback.
 
 For `antigravity`: `pip install google-genai`
 For `ollama`: `pip install requests`
