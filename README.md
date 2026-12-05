@@ -41,7 +41,7 @@ pip install Pillow            # image resizing for scanned receipt photos
 
 | Backend | How to activate | PII leaves machine? | Cost |
 |---------|----------------|---------------------|------|
-| `ollama` *(auto-detected first)* | `ollama serve` + `ollama pull qwen2.5-vl` | Never | Free (local) |
+| `ollama` *(auto-detected first)* | `ollama serve` + `ollama pull qwen2.5vl:7b` | Never | Free (local) |
 | `claude` | Install Claude Code CLI — no API key needed | During extraction only | Subscription |
 | `antigravity` | `set GEMINI_API_KEY=AIza...` (free key from aistudio.google.com) | During extraction only | Free tier |
 

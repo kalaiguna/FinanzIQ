@@ -14,7 +14,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 - `core/adapter.py` — auto-detection priority flipped to local-first: Ollama → Claude → Gemini (was Gemini → Claude → Ollama). Ollama is now the preferred backend when installed.
-- `README.md`, `CLAUDE.md` — backend table and auto-detection docs updated to reflect Ollama-first priority and document `FINANZIQ_FALLBACK`.
+- `platforms/antigravity/adapter.py` — default Gemini model updated to `gemini-4-hydrogen` (latest); `gemini-3.5-flash-lite` available via `GEMINI_MODEL` env var as lighter fallback.
+- `platforms/ollama/adapter.py` — default Ollama model updated to `qwen2.5vl:7b` (confirmed working, no dash in name); `qwen3-vl:30b` available via `OLLAMA_MODEL` for higher quality on capable hardware.
+- `README.md`, `CLAUDE.md`, `docs/About.md` — backend table, model names, and architecture diagram updated to reflect Ollama-first priority, correct model names, and `FINANZIQ_FALLBACK` / `GEMINI_MODEL` / `OLLAMA_MODEL` env var overrides.
 
 ## [1.3.0] - 2026-09-13
 
@@ -26,7 +28,7 @@ Platform adapter architecture: pluggable AI backends (Claude · Gemini · Ollama
 - `core/adapter.py` — platform dispatcher; selects backend via `FINANZIQ_BACKEND` env var or auto-detects in priority order: `GEMINI_API_KEY` → antigravity · `ANTHROPIC_API_KEY` / `claude` on PATH → claude · `agy` on PATH → antigravity · `ollama` on PATH → ollama.
 - `platforms/claude/adapter.py` — Anthropic SDK + `claude` CLI backend; image resize via Pillow; CLI batch mode sends up to 5 PDFs per subprocess call with per-chunk prompt rebuilding.
 - `platforms/antigravity/adapter.py` — Gemini API backend via `google-genai` SDK; `response_schema=ReceiptData` guarantees valid JSON at the API level, eliminating regex parsing; free tier: 1,500 req/day via aistudio.google.com.
-- `platforms/ollama/adapter.py` — local Ollama backend via OpenAI-compatible HTTP API at `localhost:11434`; default model `qwen2.5-vl`; 100% local, no data leaves the machine.
+- `platforms/ollama/adapter.py` — local Ollama backend via OpenAI-compatible HTTP API at `localhost:11434`; default model `qwen2.5vl:7b`; 100% local, no data leaves the machine.
 - `platforms/antigravity/AGENTS.md` — project guide for the Gemini backend: env vars, workflow, key facts, adapter architecture.
 - `tests/test_core.py` + `tests/conftest.py` — 59 unit tests: adapter dispatch, receipt JSON parsing, batch prompt builder, receipt validation, PDF classify logic, Pydantic schema validation. All deterministic (no AI calls).
 

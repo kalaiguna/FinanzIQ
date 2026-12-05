@@ -65,7 +65,7 @@ flowchart TD
     end
 
     subgraph Backends["Inference Backends (choose one)"]
-        G[Ollama\n100%% local · qwen2.5-vl]
+        G[Ollama\n100%% local · qwen2.5vl:7b]
         H[Claude CLI / SDK\nAnthropics subscription]
         I[Gemini API\nfree tier · aistudio.google.com]
     end

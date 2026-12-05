@@ -86,9 +86,9 @@ python scripts/process_receipts.py
 or double-click `run.bat` (runs all pipelines).
 
 **Backend:** selected via `FINANZIQ_BACKEND` env var or auto-detected. Three options:
-- `ollama` — local model at `localhost:11434` (`ollama serve` + `ollama pull qwen2.5-vl`). 100% local, no PII leaves machine.
+- `ollama` — local model at `localhost:11434` (`ollama serve` + `ollama pull qwen2.5vl:7b`). 100% local, no PII leaves machine. Override model via `OLLAMA_MODEL` env var (e.g. `qwen3-vl:30b` for higher quality).
 - `claude` — `claude` CLI (no API key, uses Claude Code subscription) or Anthropic SDK (`ANTHROPIC_API_KEY`). CLI batches up to 5 PDFs per subprocess call.
-- `antigravity` — Gemini API via `GEMINI_API_KEY` (free tier: aistudio.google.com). `response_schema=ReceiptData` guarantees valid JSON — no regex parsing needed.
+- `antigravity` — Gemini API via `GEMINI_API_KEY` (free tier: aistudio.google.com). Default model: `gemini-4-hydrogen`. Override via `GEMINI_MODEL` env var (e.g. `gemini-3.5-flash-lite` as lighter fallback). `response_schema=ReceiptData` guarantees valid JSON — no regex parsing needed.
 
 Auto-detection priority (local-first): `ollama` on PATH → ollama; `ANTHROPIC_API_KEY` or `claude` on PATH → claude; `GEMINI_API_KEY` or `agy` on PATH → antigravity.
 

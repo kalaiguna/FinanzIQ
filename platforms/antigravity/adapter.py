@@ -26,7 +26,7 @@ if str(_ROOT) not in sys.path:
 from core.schemas import ReceiptData
 from core.prompts import RECEIPT_TEXT_PROMPT
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
 
 _client = None
 

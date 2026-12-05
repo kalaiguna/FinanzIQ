@@ -46,7 +46,7 @@ def _auto_detect() -> str:
         return "antigravity"
     raise RuntimeError(
         "No extraction backend detected. Set one of:\n"
-        "  FINANZIQ_BACKEND=ollama        (+ ollama serve + ollama pull qwen2.5-vl)\n"
+        "  FINANZIQ_BACKEND=ollama        (+ ollama serve + ollama pull qwen2.5vl:7b)\n"
         "  FINANZIQ_BACKEND=claude        (+ ANTHROPIC_API_KEY or Claude Code CLI)\n"
         "  FINANZIQ_BACKEND=antigravity   (+ GEMINI_API_KEY from aistudio.google.com)"
     )

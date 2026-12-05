@@ -6,10 +6,12 @@ No API key — runs 100% locally, no data leaves the machine.
 
 Setup:
     ollama serve
-    ollama pull qwen2.5-vl
+    ollama pull qwen2.5vl:7b     # recommended — 7B vision model, fast
+    # or higher quality (slow on CPU):
+    ollama pull qwen3-vl:30b     # 30B vision + thinking model (slow on CPU)
 
 Configure via env vars:
-    OLLAMA_MODEL    — model name (default: qwen2.5-vl)
+    OLLAMA_MODEL    — model name (default: qwen2.5vl:7b)
     OLLAMA_BASE_URL — base URL   (default: http://localhost:11434)
 
 Public interface (identical shape to other adapters):
@@ -32,7 +34,7 @@ if str(_ROOT) not in sys.path:
 
 from core.prompts import RECEIPT_TEXT_PROMPT
 
-OLLAMA_MODEL    = os.environ.get("OLLAMA_MODEL",    "qwen2.5-vl")
+OLLAMA_MODEL    = os.environ.get("OLLAMA_MODEL",    "qwen2.5vl:7b")
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 
