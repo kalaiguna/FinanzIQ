@@ -14,6 +14,7 @@ Usage:
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime
@@ -79,6 +80,45 @@ def _normalize_chain(name: str | None) -> str | None:
         if lower.startswith(prefix) or prefix in lower:
             return canonical
     return name.strip()
+
+
+def _date_from_filename(filename: str) -> str | None:
+    """Return YYYY-MM-DD from filenames like Scan_20261205_181654.jpg."""
+    # 8-digit compact date between separators: Scan_YYYYMMDD_... or _YYYYMMDD.ext
+    m = re.search(r'[_\-](\d{8})[_\-\.]', filename)
+    if m:
+        raw = m.group(1)
+        y, mo, d = raw[:4], raw[4:6], raw[6:]
+        if 2000 <= int(y) <= 2099 and 1 <= int(mo) <= 12 and 1 <= int(d) <= 31:
+            return f"{y}-{mo}-{d}"
+    # Already formatted: YYYY-MM-DD in filename
+    m = re.search(r'(\d{4}-\d{2}-\d{2})', filename)
+    if m:
+        return m.group(1)
+    return None
+
+
+def _fix_date(data: dict, filename: str) -> dict:
+    """Replace missing or wildly wrong dates with the scan date from the filename."""
+    fn_date = _date_from_filename(filename)
+    if not fn_date:
+        return data
+    extracted = (data.get("date") or "").strip()
+    if not extracted:
+        print(f"      [date] missing — using filename date: {fn_date}")
+        data["date"] = fn_date
+        return data
+    try:
+        d_model = datetime.strptime(extracted, "%Y-%m-%d")
+        d_scan  = datetime.strptime(fn_date,   "%Y-%m-%d")
+        gap = (d_scan - d_model).days
+        if gap > 365:
+            print(f"      [date] {extracted} is {gap}d before scan — correcting to {fn_date}")
+            data["date"] = fn_date
+    except ValueError:
+        pass
+    return data
+
 
 # ── Database ──────────────────────────────────────────────────────────────────
 
@@ -335,7 +375,7 @@ def main():
             try:
                 results = adapter.extract_pdf_batch(pdf_texts)
                 for path, data in zip(new_pdfs, results):
-                    _save_one(data, path)
+                    _save_one(_fix_date(data, path.name), path)
             except Exception as e:
                 import traceback
                 print(f"  Batch failed ({e}), falling back to serial …")
@@ -344,7 +384,7 @@ def main():
                     print(f"  Processing [PDF]: {path.name}")
                     try:
                         raw = adapter.extract_pdf_text(_pdf_text(path), RECEIPT_TEXT_PROMPT)
-                        _save_one(_extract_json(raw), path)
+                        _save_one(_fix_date(_extract_json(raw), path.name), path)
                     except Exception as e2:
                         print(f"  ERROR: {path.name}: {e2}")
                         errors += 1
@@ -354,7 +394,7 @@ def main():
                 print(f"  Processing [PDF]: {path.name}")
                 try:
                     raw = adapter.extract_pdf_text(_pdf_text(path), RECEIPT_TEXT_PROMPT)
-                    _save_one(_extract_json(raw), path)
+                    _save_one(_fix_date(_extract_json(raw), path.name), path)
                 except Exception as e:
                     import traceback
                     print(f"  ERROR: {path.name}: {e}")
@@ -366,7 +406,7 @@ def main():
         print(f"  Processing [image]: {image_path.name}")
         try:
             raw  = adapter.extract_image(image_path, RECEIPT_PROMPT)
-            data = _extract_json(raw)
+            data = _fix_date(_extract_json(raw), image_path.name)
             _save_one(data, image_path)
         except Exception as e:
             import traceback

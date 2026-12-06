@@ -10,6 +10,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 - `core/adapter.py` — `get_fallback_adapter()`: reads `FINANZIQ_FALLBACK` env var and returns a secondary backend for automatic retry on validation failure.
 - `scripts/process_receipts.py` — fallback mechanism: when primary extraction fails validation (`validation_ok=False`) and `FINANZIQ_FALLBACK` is set, re-extracts with the fallback backend and uses whichever result has more items or passes validation. Only the failing receipt is sent to the fallback.
+- `scripts/process_receipts.py` — filename-date fallback (`_date_from_filename`, `_fix_date`): when the model returns no date, or a date more than 365 days before the scan date in the filename, the scan date is used instead with a printed warning. Applied to all three call paths: image processing, serial PDF processing, and Claude batch PDF processing. Prevents hallucinated dates (e.g. 2023-04-05 for a 2026-12-05 scan) when the receipt date is cropped or unreadable.
 - `docs/About.md` — Design Philosophy section (Sovereign AI & Data Residency) and Mermaid architecture diagram.
 
 ### Changed
