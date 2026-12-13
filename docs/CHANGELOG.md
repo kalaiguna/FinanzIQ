@@ -14,7 +14,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - `docs/About.md` — Design Philosophy section (Sovereign AI & Data Residency) and Mermaid architecture diagram.
 
 ### Changed
-- `core/adapter.py` — auto-detection priority flipped to local-first: Ollama → Claude → Gemini (was Gemini → Claude → Ollama). Ollama is now the preferred backend when installed.
+- `core/adapter.py` — auto-detection priority flipped to local-first: Ollama → Gemini → Claude (was Gemini → Claude → Ollama). Ollama is now the preferred backend when installed; free Gemini tier is preferred over paid Claude.
+- `core/prompts.py` — extraction rules for continuation lines ("2 Stk x 2,29"), lone-digit VAT codes, coupon lines, paid total vs VAT column, and store identification, to fix mistakes seen with local Ollama extraction.
 - `platforms/antigravity/adapter.py` — default Gemini model updated to `gemini-4-hydrogen` (latest); `gemini-3.5-flash-lite` available via `GEMINI_MODEL` env var as lighter fallback.
 - `platforms/ollama/adapter.py` — default Ollama model updated to `qwen2.5vl:7b` (confirmed working, no dash in name); `qwen3-vl:30b` available via `OLLAMA_MODEL` for higher quality on capable hardware.
 - `README.md`, `CLAUDE.md`, `docs/About.md` — backend table, model names, and architecture diagram updated to reflect Ollama-first priority, correct model names, and `FINANZIQ_FALLBACK` / `GEMINI_MODEL` / `OLLAMA_MODEL` env var overrides.

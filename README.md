@@ -45,7 +45,7 @@ pip install Pillow            # image resizing for scanned receipt photos
 | `claude` | Install Claude Code CLI — no API key needed | During extraction only | Subscription |
 | `antigravity` | `set GEMINI_API_KEY=AIza...` (free key from aistudio.google.com) | During extraction only | Free tier |
 
-Auto-detection priority: **Ollama → Claude → Gemini** (local-first). Override with `set FINANZIQ_BACKEND=claude` (or `antigravity` / `ollama`).
+Auto-detection priority: **Ollama → Gemini → Claude** (local-first, free before paid). Override with `set FINANZIQ_BACKEND=claude` (or `antigravity` / `ollama`).
 
 **Optional fallback:** set `FINANZIQ_FALLBACK=antigravity` (free Gemini tier, recommended) or `claude` to automatically retry with a cloud backend when Ollama fails validation on a blurry scan. Only the failing receipt is sent to the fallback.
 

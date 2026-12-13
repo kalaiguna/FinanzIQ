@@ -6,8 +6,8 @@ If not set, auto-detects with Ollama as the preferred local-first choice.
 
 Auto-detection priority (local → cloud):
   1. ollama on PATH               → ollama  (100% local, no PII leaves machine)
-  2. ANTHROPIC_API_KEY or claude  → claude
-  3. GEMINI_API_KEY or agy        → antigravity
+  2. GEMINI_API_KEY or agy        → antigravity  (free tier)
+  3. ANTHROPIC_API_KEY or claude  → claude
 
 Override:
   FINANZIQ_BACKEND=claude|antigravity|ollama
@@ -40,10 +40,10 @@ def _auto_detect() -> str:
     """Infer best available backend — local-first priority."""
     if shutil.which("ollama"):
         return "ollama"
-    if os.environ.get("ANTHROPIC_API_KEY") or shutil.which("claude"):
-        return "claude"
     if os.environ.get("GEMINI_API_KEY") or shutil.which("agy"):
         return "antigravity"
+    if os.environ.get("ANTHROPIC_API_KEY") or shutil.which("claude"):
+        return "claude"
     raise RuntimeError(
         "No extraction backend detected. Set one of:\n"
         "  FINANZIQ_BACKEND=ollama        (+ ollama serve + ollama pull qwen2.5vl:7b)\n"

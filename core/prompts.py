@@ -35,6 +35,11 @@ Rules:
 - If both an itemised Kassenbon and a Terminalbeleg (card terminal slip) are visible, extract data only from the itemised Kassenbon.
 - item_count = total number of line items (count each line separately, even if qty > 1).
 - If a field is not visible or not present, use null.
+- Continuation lines such as "2 Stk x 2,29", "2x 0,95" or "0,252 kg x 4,90 €/kg" describe the item on the adjacent line. Use them to set qty/unit_price of that item; never emit them as separate items.
+- A lone digit after the price (e.g. "2,25 2" on dm receipts) is a VAT code, not a quantity.
+- Every coupon, app-coupon or percentage-discount line is its own item with category Discounts and a negative total.
+- "total" is the amount actually paid (SUMME / Kartenzahlung / EC-Cash, after coupons) — not a pre-coupon sum or a VAT UMSATZ/Brutto column.
+- Identify the store from the receipt header, not from terminal or till serial numbers.
 - Categories (pick the most specific match):
   Dairy      — milk, cheese, yoghurt, cream, butter, eggs
   Produce    — fresh fruit, fresh vegetables, salad
@@ -84,6 +89,9 @@ def _build_batch_prompt(texts: list[str]) -> str:
         "- Condiments: mustard, ketchup, pesto, sauces, oils, vinegar. Pantry: sugar, flour, pasta, rice, instant soup, canned goods, spices, dry goods.\n"
         "- Clothing: ALL items from clothing/fashion stores (Primark, H&M, Zara, etc.). Dining: restaurant/café meals.\n"
         "- Healthcare: medicine, vitamins, supplements, protein powder, pharmacy items. Photos: photo printing/services. Discounts: coupons, vouchers, negative discount lines.\n"
+        "- Lines like '2 Stk x 2,29' or '2x 0,95' belong to the adjacent item (set qty/unit_price); never separate items. A lone digit after a price is a VAT code, not qty.\n"
+        "- Each coupon/discount line is its own Discounts item with a negative total. 'total' is the amount actually paid after coupons, not a VAT column.\n"
+        "- Identify the store from the header, not from till serial numbers.\n"
         "- null for missing fields\n\n"
         "Return ONLY the JSON array — no markdown, no explanation.\n\n"
     )

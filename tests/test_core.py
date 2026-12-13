@@ -81,10 +81,21 @@ class TestAutoDetect:
                     _auto_detect()
 
     def test_gemini_key_takes_priority_over_claude_path(self):
-        """GEMINI_API_KEY should win even when claude is on PATH."""
+        """Gemini outranks Claude in the order Ollama > Gemini > Claude."""
         with patch.dict(os.environ, {"GEMINI_API_KEY": "key"}, clear=True):
-            with patch("core.adapter.shutil.which", return_value="/usr/bin/claude"):
+            with patch(
+                "core.adapter.shutil.which",
+                side_effect=lambda cmd: "/usr/bin/claude" if cmd == "claude" else None,
+            ):
                 assert _auto_detect() == "antigravity"
+
+    def test_ollama_takes_priority_over_cloud(self):
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "sk", "GEMINI_API_KEY": "key"}, clear=True):
+            with patch(
+                "core.adapter.shutil.which",
+                side_effect=lambda cmd: "/usr/bin/ollama" if cmd == "ollama" else None,
+            ):
+                assert _auto_detect() == "ollama"
 
 
 # =============================================================================
